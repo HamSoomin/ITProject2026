@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TODO</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      max-width: 640px;
+      margin: 40px auto;
+      padding: 0 16px;
+    }
+    form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 8px;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid #eee;
+    }
+    .todo-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .completed {
+      text-decoration: line-through;
+      color: #888;
+    }
+    .error {
+      color: #c00;
+      margin-bottom: 12px;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>TODO</h1>
+
+  <form id="todo-form">
+    <input
+      id="todo-input"
+      type="text"
+      maxlength="100"
+      placeholder="やることを入力（1〜100文字）"
+      required
+    />
+    <button type="submit">追加</button>
+  </form>
+
+  <div id="error-msg" class="error"></div>
+  <ul id="todo-list"></ul>
+
+  <script>
+    const form = document.getElementById('todo-form');
+    const input = document.getElementById('todo-input');
+    const listEl = document.getElementById('todo-list');
+    const errorEl = document.getElementById('error-msg');
+
+    function setError(message = '') {
+      errorEl.textContent = message;
+    }
+
+    function renderTodos(todos) {
+      listEl.innerHTML = '';
+
+      if (!todos.length) {
+        const emptyLi = document.createElement('li');
+        emptyLi.textContent = 'TODOはまだありません';
+        listEl.appendChild(emptyLi);
+        return;
+      }
+
+      for (const todo of todos) {
+        const li = document.createElement('li');
+
+        const left = document.createElement('div');
+        left.className = 'todo-left';
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = Boolean(todo.completed);
+        checkbox.addEventListener('change', async () => {
+          setError();
+          const res = await fetch(`/api/todos/${todo.id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ completed: checkbox.checked }),
+          });
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            setError(err.error || '更新に失敗しました');
+            checkbox.checked = !checkbox.checked;
+            return;
+          }
+          await loadTodos();
+        });
+
+        const titleSpan = document.createElement('span');
+        titleSpan.textContent = todo.title;
+        if (todo.completed) {
+          titleSpan.classList.add('completed');
+        }
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.textContent = '削除';
+        deleteBtn.addEventListener('click', async () => {
+          setError();
+          const res = await fetch(`/api/todos/${todo.id}`, {
+            method: 'DELETE',
+          });
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            setError(err.error || '削除に失敗しました');
+            return;
+          }
+          await loadTodos();
+        });
+
+        left.appendChild(checkbox);
+        left.appendChild(titleSpan);
+        li.appendChild(left);
+        li.appendChild(deleteBtn);
+        listEl.appendChild(li);
+      }
+    }
+
+    async function loadTodos() {
+      setError();
+      const res = await fetch('/api/todos');
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(json.error || '一覧の取得に失敗しました');
+        return;
+      }
+      renderTodos(json.data || []);
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setError();
+
+      const trimmed = input.value.trim();
+      if (!trimmed) {
+        setError('空白を除いて1〜100文字で入力してください');
+        return;
+      }
+
+      const res = await fetch('/api/todos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: trimmed }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(json.error || '登録に失敗しました');
+        return;
+      }
+
+      input.value = '';
+      await loadTodos();
+    });
+
+    loadTodos();
+  </script>
+</body>
+</html>
