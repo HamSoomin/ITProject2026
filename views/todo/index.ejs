@@ -5,46 +5,202 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TODO</title>
   <style>
-    body {
-      font-family: sans-serif;
-      max-width: 640px;
-      margin: 40px auto;
-      padding: 0 16px;
+    * {
+      box-sizing: border-box;
+      border-radius: 0;
     }
+
+    body {
+      font-family: "DotGothic16", "PixelMplus10", "Courier New", monospace, sans-serif;
+      max-width: 640px;
+      margin: 44px auto;
+      padding: 0 16px;
+      background-color: #ffeef5;
+      background-image:
+        linear-gradient(45deg, #ffd9e8 25%, transparent 25%),
+        linear-gradient(-45deg, #ffd9e8 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #ffd9e8 75%),
+        linear-gradient(-45deg, transparent 75%, #ffd9e8 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+      color: #4a152b;
+      line-height: 1.5;
+    }
+
+    h1 {
+      margin: 0 0 18px;
+      padding: 10px 14px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #fff;
+      background-color: #ff5c9d;
+      border: 3px solid #4a152b;
+      box-shadow: 4px 4px 0 #4a152b;
+      display: inline-block;
+    }
+
     form {
       display: flex;
       gap: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
+      padding: 12px;
+      background-color: #fff5f9;
+      border: 3px solid #4a152b;
+      box-shadow: 4px 4px 0 #ff85b5;
     }
+
     input[type="text"] {
       flex: 1;
-      padding: 8px;
+      padding: 9px 10px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: #4a152b;
+      background-color: #ffffff;
+      border: 2px solid #4a152b;
+      outline: none;
     }
+
+    input[type="text"]::placeholder {
+      color: #c47d99;
+    }
+
+    input[type="text"]:focus {
+      background-color: #fff0f6;
+      border-color: #ff2e82;
+      box-shadow: inset 2px 2px 0 #ffd1e3;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 2px solid #4a152b;
+      transition: transform 0.06s steps(2);
+    }
+
+    form button[type="submit"] {
+      padding: 9px 16px;
+      color: #fff;
+      background-color: #ff478e;
+      box-shadow: 3px 3px 0 #4a152b;
+    }
+
+    form button[type="submit"]:hover {
+      background-color: #ff297a;
+    }
+
+    form button[type="submit"]:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 #4a152b;
+    }
+
+    .error {
+      color: #b8004c;
+      background-color: #ffd6e6;
+      font-size: 0.875rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      min-height: 20px;
+      padding: 0 4px;
+    }
+
+    .error:empty {
+      background-color: transparent;
+    }
+
     ul {
       list-style: none;
       padding: 0;
+      margin: 0;
+      background-color: #fff9fc;
+      border: 3px solid #4a152b;
+      box-shadow: 4px 4px 0 #ff85b5;
     }
+
     li {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 8px 0;
-      border-bottom: 1px solid #eee;
+      gap: 10px;
+      padding: 10px 14px;
+      border-bottom: 2px dashed #f5b8d0;
     }
+
+    li:last-child {
+      border-bottom: none;
+    }
+
+    li:hover {
+      background-color: #ffe8f1;
+    }
+
     .todo-left {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
     }
+
+    .todo-left span {
+      word-break: break-word;
+    }
+
+    input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      background-color: #fff;
+      border: 2px solid #4a152b;
+      box-shadow: 2px 2px 0 #ff9ec4;
+      cursor: pointer;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    input[type="checkbox"]:checked {
+      background-color: #ff478e;
+      box-shadow: none;
+    }
+
+    input[type="checkbox"]:checked::after {
+      content: "✓";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -54%);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
     .completed {
       text-decoration: line-through;
-      color: #888;
+      text-decoration-thickness: 2px;
+      color: #b57a93;
     }
-    .error {
-      color: #c00;
-      margin-bottom: 12px;
-      min-height: 20px;
+
+    li button {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      color: #4a152b;
+      background-color: #ffd6e6;
+      box-shadow: 2px 2px 0 #4a152b;
+      flex-shrink: 0;
+    }
+
+    li button:hover {
+      background-color: #ff85b5;
+      color: #fff;
+    }
+
+    li button:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0 0 0 #4a152b;
     }
   </style>
 </head>

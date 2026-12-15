@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI チャット V2</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+            background:
+                radial-gradient(circle at 12% 10%, #ffe6f0 0%, transparent 38%),
+                radial-gradient(circle at 88% 15%, #e8e4ff 0%, transparent 40%),
+                radial-gradient(circle at 75% 90%, #e1f7f0 0%, transparent 42%),
+                #fff9fc;
+            color: #3b2f4a;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 24px;
+            background-color: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            border-bottom: 2px solid #f7d9e8;
+            box-shadow: 0 4px 16px rgba(244, 143, 177, 0.12);
+        }
+
+        .page-header h1 {
+            margin: 0;
+            font-size: 19px;
+            font-weight: 800;
+            color: #5a3d7a;
+            letter-spacing: 0.02em;
+        }
+
+        .page-header h1::before {
+            content: "✦ ";
+            color: #ff7eb3;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 10px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .nav-links a {
+            color: #6b4c8a;
+            background-color: #fff0f6;
+            border: 1.5px solid #ffc2dc;
+            padding: 6px 12px;
+            border-radius: 999px;
+            text-decoration: none;
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+
+        .nav-links a:hover {
+            background-color: #ffe0ed;
+            transform: translateY(-1px);
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 18px;
+            max-width: 1200px;
+            margin: 22px auto;
+            padding: 0 16px;
+            min-height: calc(100vh - 104px);
+        }
+
+
+        .sidebar,
+        .chat-panel {
+            background-color: rgba(255, 255, 255, 0.95);
+            border: 2px solid #f6d8e8;
+            border-radius: 22px;
+            padding: 18px;
+            box-shadow: 0 10px 26px rgba(183, 148, 244, 0.12);
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .section-title {
+            margin: 0 0 10px;
+            font-size: 14px;
+            font-weight: 800;
+            color: #6b4c8a;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .section-title::before {
+            content: "♡";
+            color: #ff6fa5;
+            font-size: 15px;
+        }
+
+        .create-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .create-form input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid #f2cde0;
+            border-radius: 14px;
+            font-size: 14px;
+            color: #3b2f4a;
+            background-color: #fffafd;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .create-form input:focus {
+            border-color: #ff85b8;
+            box-shadow: 0 0 0 4px rgba(255, 133, 184, 0.18);
+        }
+
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #ff85b8 0%, #b39ddb 100%);
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255, 133, 184, 0.35);
+            transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-1px) scale(1.005);
+            box-shadow: 0 6px 16px rgba(179, 157, 219, 0.42);
+            filter: brightness(1.03);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(0) scale(0.99);
+        }
+
+        button:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .conversation-list {
+            list-style: none;
+            margin: 0;
+            padding: 6px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow-y: auto;
+            max-height: 450px;
+        }
+
+        .conversation-item-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .conversation-item-row .conversation-item-btn {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .conversation-item-btn {
+            width: 100%;
+            text-align: left;
+            background: #fff7fb;
+            color: #4a385e;
+            border: 1.5px solid #f5d5e6;
+            border-radius: 14px;
+            box-shadow: 0 2px 6px rgba(244, 143, 177, 0.08);
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transform-origin: center;
+        }
+
+        .conversation-item-btn:hover:not(:disabled) {
+            background: #ffeaf3;
+            border-color: #ff9ec7;
+            box-shadow: 0 4px 10px rgba(255, 133, 184, 0.2);
+            transform: translateY(-1px) scale(1.004);
+        }
+
+        .conversation-item-btn.active {
+            background: linear-gradient(135deg, #ffe3ef 0%, #ece5ff 100%);
+            border-color: #ff7eb3;
+            color: #4c2a6e;
+            font-weight: 800;
+            box-shadow: 0 4px 12px rgba(255, 126, 179, 0.25);
+        }
+
+        .conversation-delete-btn {
+            padding: 8px 11px;
+            border-radius: 12px;
+            background: #fff0f6;
+            color: #b8326a;
+            border: 1.5px solid #ffc2dc;
+            box-shadow: none;
+            font-size: 14px;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
+        .conversation-delete-btn:hover:not(:disabled) {
+            background: #ffd6e7;
+            box-shadow: none;
+        }
+
+        .chat-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .chat-header {
+            border-bottom: 2px dashed #f5d8e8;
+            padding-bottom: 12px;
+            display: flex;
+            align-items: center;
+        }
+
+        .chat-header h2 {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 800;
+            color: #533673;
+            background-color: #fff3f8;
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1.5px solid #ffd1e6;
+        }
+
+        .turns-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            overflow-y: auto;
+            max-height: 440px;
+            padding: 10px 6px;
+        }
+
+        .turn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .message {
+            max-width: 82%;
+            padding: 11px 16px;
+            border-radius: 18px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-size: 14px;
+            line-height: 1.55;
+            position: relative;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #ff85b8 0%, #c49bff 100%);
+            color: #ffffff;
+            border-bottom-right-radius: 6px;
+            box-shadow: 0 4px 12px rgba(255, 133, 184, 0.28);
+        }
+
+        .message.user::before {
+            content: "YOU";
+            display: block;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            opacity: 0.88;
+            margin-bottom: 3px;
+        }
+
+        .message.assistant {
+            align-self: flex-start;
+            background-color: #f4f1ff;
+            color: #382c47;
+            border: 1.5px solid #dfd6ff;
+            border-bottom-left-radius: 6px;
+            box-shadow: 0 4px 12px rgba(159, 134, 226, 0.12);
+        }
+
+        .message.assistant::before {
+            content: "AI";
+            display: block;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            color: #7e57c2;
+            margin-bottom: 3px;
+        }
+
+        .empty-state {
+            color: #8a759e;
+            font-size: 14px;
+            margin: 16px 0;
+            text-align: center;
+            background-color: #fffafd;
+            border: 1.5px dashed #f3d2e4;
+            border-radius: 16px;
+            padding: 16px;
+        }
+
+        .error-banner {
+            min-height: 20px;
+            color: #c92a5d;
+            background-color: #fff0f5;
+            border-radius: 12px;
+            padding: 0 10px;
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+        }
+
+        .error-banner:empty {
+            display: none;
+        }
+
+        .ask-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            border-top: 2px dashed #f5d8e8;
+            padding-top: 14px;
+        }
+
+        .ask-form textarea {
+            width: 100%;
+            min-height: 86px;
+            padding: 12px 14px;
+            border: 2px solid #f2cde0;
+            border-radius: 16px;
+            font-size: 14px;
+            color: #3b2f4a;
+            background-color: #fffafd;
+            resize: vertical;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .ask-form textarea:focus {
+            border-color: #ff85b8;
+            box-shadow: 0 0 0 4px rgba(255, 133, 184, 0.18);
+        }
+
+        .ask-actions {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        @media (max-width: 768px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="page-header">
+        <h1>AI チャット V2</h1>
+        <nav class="nav-links">
+            <a href="/ai">V1 へ</a>
+            <a href="/todo">TODO へ</a>
+            <a href="/">TOP へ</a>
+        </nav>
+    </header>
+
+    <main class="layout">
+        <aside class="sidebar">
+            <div>
+                <h2 class="section-title">新規会話作成</h2>
+                <form id="create-conversation-form" class="create-form">
+                    <input id="conversation-title-input" type="text" maxlength="50" placeholder="会話名（1〜50文字）"
+                        autocomplete="off" />
+                    <button id="create-conversation-btn" type="submit">会話を作成</button>
+                </form>
+            </div>
+
+            <div>
+                <h2 class="section-title">会話一覧</h2>
+                <ul id="conversation-list" class="conversation-list"></ul>
+            </div>
+        </aside>
+
+        <section class="chat-panel">
+            <div class="chat-header">
+                <h2 id="selected-conversation-title">会話を選択してください</h2>
+            </div>
+
+            <div id="turns-container" class="turns-container">
+                <p id="empty-state" class="empty-state">会話を作成または選択すると履歴が表示されます。</p>
+            </div>
+
+            <div id="error-banner" class="error-banner" role="alert"></div>
+
+            <form id="ask-form" class="ask-form">
+                <textarea id="prompt-input" maxlength="2000" placeholder="質問を入力してください（1〜2000文字）"></textarea>
+                <div class="ask-actions">
+                    <button id="send-prompt-btn" type="submit">送信</button>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <script src="/ai/v2/ai-v2.js"></script>
+</body>
+
+</html>

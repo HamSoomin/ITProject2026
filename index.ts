@@ -3,6 +3,7 @@ import path from "path";
 import { pool } from "./db";
 import todoRouter from "./src/apps/todo/todoRouter";
 import aiRouter from "./src/apps/ai/aiRouter";
+import { aiV2ApiRouter, aiV2PageRouter } from "./src/apps/ai/v2/aiV2Router";
 import "dotenv/config";
 
 const app = express(); // Expressアプリケーションを作成
@@ -46,6 +47,8 @@ app.get("/api/db-check", async (_req, res) => {
   }
 });
 
+app.use("/ai/v2", aiV2PageRouter);
+app.use("/api/ai/v2", aiV2ApiRouter);
 app.use("/ai", aiRouter);
 
 // ------------------------------
