@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chat V1</title>
+  <style>
+    :root {
+      --mint-bg: #eefbf6;
+      --lemon-bg: #fffbe6;
+      --card: #ffffff;
+      --mint: #5ec9a8;
+      --mint-deep: #37a987;
+      --mint-soft: #d9f6ec;
+      --lemon: #ffd86b;
+      --lemon-soft: #fff2be;
+      --text: #354742;
+      --border: #cdece1;
+      --shadow: rgba(55, 169, 135, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background:
+        radial-gradient(circle at 12% 14%, var(--lemon-soft), transparent 46%),
+        radial-gradient(circle at 88% 18%, var(--mint-soft), transparent 50%),
+        linear-gradient(180deg, var(--mint-bg), var(--lemon-bg));
+      font-family: "Hiragino Maru Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      color: var(--text);
+    }
+
+    h1 {
+      width: 100%;
+      max-width: 540px;
+      margin: 0 0 10px;
+      padding: 16px 22px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #c9f5e6, #fff0b8);
+      border: 2px solid var(--border);
+      box-shadow: 0 10px 24px var(--shadow);
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h1::before {
+      content: "★";
+      font-size: 20px;
+      color: #354742;
+    }
+
+    #status {
+      width: 100%;
+      max-width: 540px;
+      margin-bottom: 12px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1.5px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--mint-deep);
+    }
+
+    #chat-form {
+      width: 100%;
+      max-width: 540px;
+      padding: 14px 16px;
+      border-radius: 22px;
+      background: var(--card);
+      border: 2px solid var(--border);
+      box-shadow: 0 10px 24px var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    #chat-form input {
+      flex: 1 1 160px;
+      min-width: 0;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #f9fffc;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    #chat-form input:focus {
+      background: #ffffff;
+      border-color: var(--mint);
+      box-shadow: 0 0 0 3px rgba(94, 201, 168, 0.2);
+    }
+
+    #chat-form button {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    #chat-form button:hover {
+      transform: translateY(-1px);
+      filter: brightness(0.98);
+    }
+
+    #chat-form button[type="submit"] {
+      background: linear-gradient(135deg, var(--mint), var(--mint-deep));
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(55, 169, 135, 0.26);
+    }
+
+    #leave-btn {
+      background: var(--lemon-soft);
+      color: #7c5c00;
+      border: 1.5px solid var(--lemon);
+    }
+
+    #messages {
+      width: 100%;
+      max-width: 540px;
+      margin: 14px 0 0;
+      padding: 16px;
+      list-style: none;
+      min-height: 320px;
+      max-height: 62vh;
+      overflow-y: auto;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid var(--border);
+      box-shadow: 0 14px 30px var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    #messages li {
+      padding: 11px 15px;
+      border-radius: 18px 18px 18px 6px;
+      background: var(--mint-soft);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.45;
+      word-break: break-word;
+      box-shadow: 0 3px 8px rgba(53, 71, 66, 0.05);
+    }
+
+    #messages li:nth-child(even) {
+      background: var(--lemon-soft);
+      border-radius: 18px 18px 6px 18px;
+    }
+
+    #messages li strong {
+      color: var(--mint-deep);
+      margin-right: 4px;
+    }
+
+    @media (max-width: 520px) {
+      #chat-form {
+        flex-direction: column;
+      }
+
+      #chat-form button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>全体チャット (/chat)</h1>
+  <div id="status">接続中...</div>
+
+  <form id="chat-form">
+    <input id="username" type="text" maxlength="20" placeholder="ユーザー名" required />
+    <input id="message" type="text" maxlength="500" placeholder="メッセージ" required />
+    <button type="submit">送信</button>
+    <button id="leave-btn" type="button">退出</button>
+  </form>
+
+  <ul id="messages"></ul>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/chat/chat.js"></script>
+</body>
+</html>
