@@ -1,9 +1,13 @@
 import express, { Request, Response } from "express";
 import path from "path";
+import { createServer } from "node:http";
+import { Server } from "socket.io";
 import { pool } from "./db";
 import todoRouter from "./src/apps/todo/todoRouter";
 import aiRouter from "./src/apps/ai/aiRouter";
 import { aiV2ApiRouter, aiV2PageRouter } from "./src/apps/ai/v2/aiV2Router";
+import { chatRouter } from "./src/apps/chat/chatRouter";
+import { registerChatSocket } from "./src/apps/chat/chatSocket";
 import "dotenv/config";
 
 const app = express(); // Expressアプリケーションを作成
@@ -50,11 +54,18 @@ app.get("/api/db-check", async (_req, res) => {
 app.use("/ai/v2", aiV2PageRouter);
 app.use("/api/ai/v2", aiV2ApiRouter);
 app.use("/ai", aiRouter);
+app.use(chatRouter);
 
 // ------------------------------
-// サーバー起動
+// サーバー起動（HTTP + Socket.IO）
 // ------------------------------
 
-app.listen(port, (): void => {
+const httpServer = createServer(app);
+const io = new Server(httpServer, {
+  transports: ["websocket"],
+});
+registerChatSocket(io);
+
+httpServer.listen(port, (): void => {
   console.log(`Server started: http://localhost:${port}`);
 });
